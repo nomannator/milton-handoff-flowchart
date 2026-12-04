@@ -202,6 +202,8 @@
   ol.simple li { margin: 8px 0; }
   details.fallback { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: #fafbfc; }
   details.fallback summary { cursor: pointer; font-weight: 600; }
+  .step.limit { margin-top: 18px; }
+  .step.limit .note { margin: 0; }
 </style>
 </head>
 <body>
@@ -218,6 +220,7 @@
       <li>Add the six keys from the 1Password link in Secrets settings.</li>
       <li>Tell his Milton: <strong>"set yourself up from get-dishio/milton"</strong>.</li>
       <li>Sign in to Zoom once when Milton asks.</li>
+      <li>Confirm the repo has the no-show edits.</li>
       <li>Fill in the routine placeholders, turn on intake and run it once, then turn on enrichment.</li>
     </ol>
   </aside>
@@ -354,9 +357,59 @@
           <ol class="simple">
             <li><strong>GitHub access.</strong> Milton needs access to the private <code>get-dishio/<wbr>milton</code> repo. If GitHub is already connected on Vince's account, that should be enough. If not, Milton asks Vince for a GitHub token through the secret card.</li>
             <li><strong>Setup.</strong> Vince tells his Milton: <strong>"set yourself up from get-dishio/milton"</strong>. Milton downloads the repo and runs setup himself. Vince does nothing for setup, and Milton reruns it on his own after a computer reset.</li>
-            <li><strong>Zoom.</strong> Vince signs in to Zoom once when Milton asks.</li>
+            <li><strong>Zoom.</strong> Vince signs in to Zoom once when Milton asks (step 6).</li>
           </ol>
-          <p class="note"><strong>No connectors to set up.</strong> Milton runs his ClickUp, HubSpot, and Slack tools himself (<code>/<wbr>workspace/<wbr>milton/<wbr>tools/<wbr>call.mjs</code>) with the keys from step 3. Nothing is set up for ClickUp, HubSpot, Slack, or Zoom.</p>
+          <p class="note"><strong>No connectors to set up.</strong> Milton runs his ClickUp, HubSpot, and Slack tools himself (<code>/<wbr>workspace/<wbr>milton/<wbr>tools/<wbr>call.mjs</code>) with the keys from step 3. No connectors are set up for ClickUp, HubSpot, Slack, or Zoom.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-vince" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 6 -->
+    <section class="step vince" aria-label="Step 6, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p6" id="b6">
+          <span class="num" aria-hidden="true">6</span>
+          <span class="title">Get the first Zoom token<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p6" role="region" aria-labelledby="b6" hidden>
+          <p>Zoom intake needs a token file, <code>zoom-intake/<wbr>state/<wbr>.zoom-tokens.json</code>, before its first run. Vince only does the sign-in.</p>
+          <ol class="simple">
+            <li>After <code>ZOOM_CLIENT_ID</code> and <code>ZOOM_CLIENT_SECRET</code> are in Secrets settings, Milton runs <code>zoom-intake/<wbr>scripts/<wbr>zoom-authorize.ts</code>.</li>
+            <li>Milton gives Vince a Zoom sign-in link.</li>
+            <li>Vince opens it, signs in to Zoom, and clicks <strong>Allow</strong>.</li>
+            <li>Milton saves the token file. From then on, intake refreshes the token by itself.</li>
+          </ol>
+          <p class="note"><strong>Zoom app setting:</strong> the Zoom Marketplace app needs this redirect URL allowed: <code>http://<wbr>localhost:5055/<wbr>api/<wbr>zoom/<wbr>callback</code>. That page runs on Milton's computer, not Vince's, so after Allow Vince's browser may show "can't be reached". If so, Milton tells Vince what to copy back, through the secret card, never in chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-vince" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 7 -->
+    <section class="step vince" aria-label="Step 7, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p7" id="b7">
+          <span class="num" aria-hidden="true">7</span>
+          <span class="title">Check the repo has the no-show edits<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p7" role="region" aria-labelledby="b7" hidden>
+          <p>Do this before relying on enrichment.</p>
+          <ul>
+            <li>The no-show auto-move edits live in three files: <code>prompts/<wbr>system.md</code>, <code>prompts/<wbr>tick.md</code>, and <code>knowledge/<wbr>rules/<wbr>skip-heuristics.md</code>.</li>
+            <li>They were made on Milton1.0's computer. Vince confirms the <code>get-dishio/<wbr>milton</code> copy has them.</li>
+          </ul>
+          <p class="note"><strong>Edit <code>system.md</code> directly.</strong> It's normally generated from a <code>CLAUDE.md</code> that isn't on that computer, so regenerating it would wipe the edit.</p>
         </div>
       </div>
     </section>
@@ -367,15 +420,15 @@
       <span class="label">Vince shares his Milton back to Nick</span>
     </div>
 
-    <!-- Step 6 -->
-    <section class="step both" aria-label="Step 6, Nick and Vince">
+    <!-- Step 8 -->
+    <section class="step both" aria-label="Step 8, Nick and Vince">
       <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p6" id="b6">
-          <span class="num" aria-hidden="true">6</span>
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p8" id="b8">
+          <span class="num" aria-hidden="true">8</span>
           <span class="title">Stay in sync<span class="who">Nick and Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
-        <div class="panel" id="p6" role="region" aria-labelledby="b6" hidden>
+        <div class="panel" id="p8" role="region" aria-labelledby="b8" hidden>
           <ul>
             <li>Vince shares his Milton back to Nick as a <strong>Manager</strong>.</li>
             <li>It's one bot, but each person's chat runs on their own Grok Bot computer, with its own <code>/<wbr>workspace/<wbr>milton</code>.</li>
@@ -393,15 +446,15 @@
       <span class="head" style="left:75%"></span>
     </div>
 
-    <!-- Step 7 -->
-    <section class="step vince" aria-label="Step 7, Vince">
+    <!-- Step 9 -->
+    <section class="step vince" aria-label="Step 9, Vince">
       <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p7" id="b7">
-          <span class="num" aria-hidden="true">7</span>
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p9" id="b9">
+          <span class="num" aria-hidden="true">9</span>
           <span class="title">Turn on the routines<span class="who">Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
-        <div class="panel" id="p7" role="region" aria-labelledby="b7" hidden>
+        <div class="panel" id="p9" role="region" aria-labelledby="b9" hidden>
           <p>The template brings two routines:</p>
           <ul>
             <li><strong>milton enrichment:</strong> every 15 minutes on weekdays, in work hours. Runs <code>gate.mjs</code>.</li>
@@ -438,15 +491,15 @@
       <span class="head" style="left:75%"></span>
     </div>
 
-    <!-- Step 8 -->
-    <section class="step vince" aria-label="Step 8, Vince">
+    <!-- Step 10 -->
+    <section class="step vince" aria-label="Step 10, Vince">
       <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p8" id="b8">
-          <span class="num" aria-hidden="true">8</span>
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p10" id="b10">
+          <span class="num" aria-hidden="true">10</span>
           <span class="title">Check the wiring before scheduling<span class="who">Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
-        <div class="panel" id="p8" role="region" aria-labelledby="b8" hidden>
+        <div class="panel" id="p10" role="region" aria-labelledby="b10" hidden>
           <ul>
             <li>Run the gate and the <strong>read-only</strong> ClickUp and HubSpot tools.</li>
             <li>Do not call tools that write.</li>
@@ -455,6 +508,10 @@
         </div>
       </div>
     </section>
+
+    <aside class="step both limit" aria-label="Known limitation">
+      <p class="note"><strong>Known limitation:</strong> ClickUp @mentions in enrichment comments post as plain text, so they don't notify the AM.</p>
+    </aside>
 
     <div class="end-pad" aria-hidden="true"></div>
   </main>
