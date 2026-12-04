@@ -190,6 +190,10 @@
     .conn { height: 30px; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
+  .badge { display: inline-block; margin-left: 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #e3f1e4; color: #2e6b32; border: 1px solid #b9dcbc; vertical-align: 1px; }
+  .step.done .card { opacity: 0.92; }
+  .step.done .num { background: #2e6b32; font-size: 1rem; }
+  ul.checks { list-style: none; padding-left: 0; }
 </style>
 </head>
 <body>
@@ -227,11 +231,12 @@
         </button></h2>
         <div class="panel" id="p1" role="region" aria-labelledby="b1" hidden>
           <ul>
-            <li>Nick opens Milton's details, chooses <strong>Share</strong>, then <strong>Create a copy</strong>. Milton builds a template and posts it in the chat.</li>
-            <li>Nick chooses <strong>Publish</strong> on the template card, then <strong>Copy link</strong>, and sends the link to Vince.</li>
-            <li>The template can include skills and routines if Nick selects them. It does not carry computer files, logins, vault items, or secret values.</li>
+            <li>In Milton's own chat, Nick asks: <strong>"Create a shareable template of yourself."</strong></li>
+            <li>Include the <code>milton-run</code> skill and the routines.</li>
+            <li>Choose <strong>Publish</strong> on the template card, then <strong>Copy link</strong>, and send the link to Vince.</li>
+            <li>No unsharing needed.</li>
           </ul>
-          <p class="note"><strong>Heads up:</strong> a new template link can be public. Anyone with the link can open the shared configuration. Do not put keys or customer data in the template.</p>
+          <p class="note"><strong>The template carries no files, vault items, or secrets.</strong> Those come in steps 3 and 5.</p>
         </div>
       </div>
     </section>
@@ -252,8 +257,8 @@
         </button></h2>
         <div class="panel" id="p2" role="region" aria-labelledby="b2" hidden>
           <ul>
-            <li>Vince opens the link, sees a preview, and chooses <strong>Add to Grok Bot</strong>. He needs the Grok Bot app.</li>
-            <li>The copy lands on Vince's account, so he owns that bot copy and can add it to groups with his other bots.</li>
+            <li>Vince opens the link and chooses <strong>Add to Grok Bot</strong>.</li>
+            <li>He owns the copy and can put it in groups with his other bots.</li>
           </ul>
         </div>
       </div>
@@ -269,19 +274,73 @@
       <div class="card">
         <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p3" id="b3">
           <span class="num" aria-hidden="true">3</span>
-          <span class="title">Vince adds the four environment secrets himself<span class="who">Vince</span></span>
+          <span class="title">Vince adds the environment secrets<span class="who">Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
         <div class="panel" id="p3" role="region" aria-labelledby="b3" hidden>
-          <p>Variable names only. Vince supplies the values.</p>
+          <p>Open the 1Password link Nick sends. Add these six through the secure secret card:</p>
           <ul class="envs">
             <li><code>CLICKUP_API_KEY</code></li>
             <li><code>CLICKUP_WORKSPACE_ID</code></li>
             <li><code>HUBSPOT_TOKEN</code></li>
             <li><code>MILTON_SLACK_BOT_TOKEN</code></li>
+            <li><code>ZOOM_CLIENT_ID</code></li>
+            <li><code>ZOOM_CLIENT_SECRET</code></li>
           </ul>
-          <p class="note"><strong>Enter them through the secure secret card.</strong> Never paste them into chat, and never commit them to the GitHub repo.</p>
-          <h3>Then register three custom Command connectors</h3>
+          <p class="note"><strong>Never paste them into chat or commit them to the repo.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V20 H25 V36"/></svg>
+      <span class="head" style="left:25%"></span>
+      <span class="label">The files are already on GitHub</span>
+    </div>
+
+    <!-- Step 4 -->
+    <section class="step nick done" aria-label="Step 4, Nick, completed">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p4" id="b4">
+          <span class="num" aria-hidden="true">&#10003;</span>
+          <span class="title">4. GitHub repo under Dishio <span class="badge">Completed</span><span class="who">Nick</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p4" role="region" aria-labelledby="b4" hidden>
+          <ul class="checks">
+            <li>&#9745; Private repo created: <a href="https://github.com/get-dishio/milton">github.com/get-dishio/milton</a></li>
+            <li>&#9745; Cleaned files pushed</li>
+            <li>&#9745; Vince added</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M25 0 V20 H75 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 5 -->
+    <section class="step vince" aria-label="Step 5, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p5" id="b5">
+          <span class="num" aria-hidden="true">5</span>
+          <span class="title">Vince's Milton gets the files<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p5" role="region" aria-labelledby="b5" hidden>
+          <h3>Give Milton GitHub access</h3>
+          <ul>
+            <li>The repo is private. Vince connects GitHub to his Milton, or adds a GitHub token through the secure secret card.</li>
+          </ul>
+          <h3>Tell Milton to set itself up</h3>
+          <ul>
+            <li>In his Milton's chat, Vince says: <strong>"set yourself up from get-dishio/milton"</strong>.</li>
+            <li>The <code>milton-run</code> skill clones the repo into <code>/workspace</code> and runs <code>bash /<wbr>workspace/<wbr>milton/<wbr>setup.sh</code>.</li>
+            <li>Rerun <code>setup.sh</code> after a computer update, Recover, or Reset.</li>
+          </ul>
+          <h3>Register three Command connectors</h3>
           <table class="cmds">
             <thead><tr><th scope="col">Name</th><th scope="col">Command</th></tr></thead>
             <tbody>
@@ -290,162 +349,36 @@
               <tr><td>slack</td><td><code>node /<wbr>workspace/<wbr>milton/<wbr>services/<wbr>slack-mcp/<wbr>server.mjs</code></td></tr>
             </tbody>
           </table>
-          <p>The connector commands point at files that arrive in step 8, when Vince clones the repo.</p>
-        </div>
-      </div>
-    </section>
-
-    <div class="conn at-vince" aria-hidden="true">
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
-      <span class="head" style="left:75%"></span>
-    </div>
-
-    <!-- Step 4 -->
-    <section class="step vince" aria-label="Step 4, Vince">
-      <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p4" id="b4">
-          <span class="num" aria-hidden="true">4</span>
-          <span class="title">Vince reconnects vault items<span class="who">Vince</span></span>
-          <span class="chev" aria-hidden="true"></span>
-        </button></h2>
-        <div class="panel" id="p4" role="region" aria-labelledby="b4" hidden>
+          <h3>Sign in to Zoom once</h3>
           <ul>
-            <li>Vault items do not travel with a template.</li>
-            <li>If the Vault tab is in Settings, Vince adds the same logins Nick stored for Milton.</li>
+            <li>Run <code>zoom-intake/<wbr>scripts/<wbr>zoom-authorize.ts</code> once and sign in to Zoom when asked.</li>
           </ul>
-          <p class="note"><strong>Confirm with Nick:</strong> the exact list of vault item names is not known from the setup pack.</p>
         </div>
       </div>
     </section>
 
     <div class="conn" aria-hidden="true">
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V20 H25 V36"/></svg>
-      <span class="head" style="left:25%"></span>
-      <span class="label">Now the files: Nick sets up the Dishio repo</span>
-    </div>
-
-    <!-- Step 5 -->
-    <section class="step nick" aria-label="Step 5, Nick">
-      <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p5" id="b5">
-          <span class="num" aria-hidden="true">5</span>
-          <span class="title">Nick creates the private GitHub repo under Dishio<span class="who">Nick</span></span>
-          <span class="chev" aria-hidden="true"></span>
-        </button></h2>
-        <div class="panel" id="p5" role="region" aria-labelledby="b5" hidden>
-          <p>Dishio owns the Milton files entirely. Nick is a consultant and does not need to remain an owner. If Dishio removes him later, that is fine.</p>
-          <h3>Create it</h3>
-          <ul>
-            <li>On GitHub, choose <strong>New repository</strong>.</li>
-            <li>Owner: <code>get-dishio</code></li>
-            <li>Name: <code>milton</code></li>
-            <li>Visibility: <strong>Private</strong></li>
-          </ul>
-          <h3>Keep secrets out from the start</h3>
-          <p>Do not initialize the repo with secrets. Add a <code>.gitignore</code> that excludes the two Zoom login token files, meeting transcripts, logs, the audit folder, intake-import, installed packages, and env files:</p>
-<pre class="file" aria-label=".gitignore contents"># Zoom login token files
-zoom-intake/state/.zoom-tokens.json
-audit/backfill-2026-11-13/.zoom-tokens.pre-dryrun.json
-
-# Meeting transcripts
-zoom-intake/**/transcripts/
-
-# Logs
-logs/
-*.log
-
-# Audit folder
-audit/
-
-# Intake import
-intake-import/
-
-# Installed packages
-node_modules/
-
-# Env files
-*.env</pre>
-          <h3>If GitHub will not let Nick create it in get-dishio</h3>
-          <ul>
-            <li>Nick creates the repo on his own account, <code>nomannator</code>, then transfers it: repository <strong>Settings</strong>, <strong>Danger Zone</strong>, <strong>Transfer ownership</strong>, to <code>get-dishio</code>.</li>
-            <li>The organization owns it once the transfer is accepted.</li>
-          </ul>
-          <p class="note"><strong>Heads up if creating under the org fails:</strong> GitHub is currently refusing API access to <code>get-dishio</code> until the account uses a secure two-factor method: authenticator app, GitHub Mobile, security key, or passkey. SMS does not count.</p>
-          <h3>Access</h3>
-          <ul>
-            <li>Keep the repo private.</li>
-            <li>Give Vince <strong>write</strong> access.</li>
-            <li>Dishio organization owners keep <strong>admin</strong>.</li>
-            <li>Nick does not need to stay an owner.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <div class="conn at-nick" aria-hidden="true">
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M25 0 V36"/></svg>
-      <span class="head" style="left:25%"></span>
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V20 H50 V36"/></svg>
+      <span class="head" style="left:50%"></span>
+      <span class="label">Vince shares his Milton back to Nick</span>
     </div>
 
     <!-- Step 6 -->
-    <section class="step nick" aria-label="Step 6, Nick">
+    <section class="step both" aria-label="Step 6, Nick and Vince">
       <div class="card">
         <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p6" id="b6">
           <span class="num" aria-hidden="true">6</span>
-          <span class="title">Nick puts the current Milton working files in the repo, cleaned<span class="who">Nick</span></span>
+          <span class="title">Stay in sync<span class="who">Nick and Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
         <div class="panel" id="p6" role="region" aria-labelledby="b6" hidden>
           <ul>
-            <li>Use a <strong>fresh copy of the live</strong> <code>/<wbr>workspace/<wbr>milton</code> files, not the November 24 setup pack. The live folder is larger, and the older zip is out of date.</li>
-            <li>Leave out:
-              <ul>
-                <li>the two Zoom login token files</li>
-                <li>the roughly 2,000 meeting transcripts</li>
-                <li>logs</li>
-                <li>the audit folder</li>
-                <li>installed packages</li>
-              </ul>
-            </li>
-            <li>The transcripts stay out unless Vince explicitly needs them.</li>
-            <li>The <code>.gitignore</code> from step 5 does the excluding. Before the first push, check the list of files to be committed and confirm none of the excluded items are in it.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <div class="conn" aria-hidden="true">
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M25 0 V20 H50 V36"/></svg>
-      <span class="head" style="left:50%"></span>
-      <span class="label">Files are in get-dishio/milton</span>
-    </div>
-
-    <!-- Step 7 -->
-    <section class="step both" aria-label="Step 7, Nick and Vince">
-      <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p7" id="b7">
-          <span class="num" aria-hidden="true">7</span>
-          <span class="title">Connect the repo to Milton's computer so working files stay synced<span class="who">Nick and Vince</span></span>
-          <span class="chev" aria-hidden="true"></span>
-        </button></h2>
-        <div class="panel" id="p7" role="region" aria-labelledby="b7" hidden>
-          <h3>Link the folder</h3>
-          <ul>
-            <li>On Milton's computer, the <code>milton</code> folder becomes a git checkout of <code>get-dishio/<wbr>milton</code>, or is initialized and pushed there.</li>
-            <li><strong>Nick:</strong> does this on the Milton computer that holds the live files today.</li>
-            <li><strong>Vince:</strong> gets the same link automatically when he clones in step 8.</li>
-          </ul>
-          <h3>The sync rule</h3>
-          <ul>
-            <li><strong>Before</strong> Milton changes client knowledge: pull.</li>
-            <li><strong>After</strong> Milton writes new client data: commit and push.</li>
-          </ul>
-          <h3>Make it part of Milton's work skill set</h3>
-          <ul>
-            <li>When a run updates knowledge files, Milton commits those files and pushes them to <code>get-dishio/<wbr>milton</code>.</li>
-            <li>After a push, Milton checks in with Vince to confirm the new files are actually on the repo. The check-in names the commit and the files.</li>
-            <li>The check-in is a confirmation, not a request to send anything outside.</li>
-            <li>If this rule was added after the template in step 1 was made, Vince confirms his Milton has it too.</li>
+            <li>Vince shares his Milton back to Nick as a <strong>Manager</strong>.</li>
+            <li>It's one bot, but each person's chat runs on their own Grok Bot computer, with its own <code>/<wbr>workspace/<wbr>milton</code>.</li>
+            <li>So both folders are git checkouts of <code>get-dishio/<wbr>milton</code>.</li>
+            <li><code>milton-run</code> <strong>pulls</strong> before it changes knowledge, and <strong>commits and pushes</strong> after.</li>
+            <li>After a push, Milton checks in with Vince, naming the commit and the files.</li>
+            <li>Nick's side gets connected after Vince shares back.</li>
           </ul>
         </div>
       </div>
@@ -456,39 +389,16 @@ node_modules/
       <span class="head" style="left:75%"></span>
     </div>
 
-    <!-- Step 8 -->
-    <section class="step vince" aria-label="Step 8, Vince">
+    <!-- Step 7 -->
+    <section class="step vince" aria-label="Step 7, Vince">
       <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p8" id="b8">
-          <span class="num" aria-hidden="true">8</span>
-          <span class="title">Vince clones the Dishio repo and runs setup<span class="who">Vince</span></span>
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p7" id="b7">
+          <span class="num" aria-hidden="true">7</span>
+          <span class="title">Routines<span class="who">Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
-        <div class="panel" id="p8" role="region" aria-labelledby="b8" hidden>
-          <ul>
-            <li>On his Milton computer, Vince clones <code>get-dishio/<wbr>milton</code> into <code>/workspace</code> so <code>/<wbr>workspace/<wbr>milton/<wbr>gate.mjs</code> exists.</li>
-            <li>Then run: <code>bash /<wbr>workspace/<wbr>milton/<wbr>setup.sh</code></li>
-            <li>Re-run <code>setup.sh</code> after a computer update, Recover, or Reset.</li>
-          </ul>
-          <p class="note"><strong>Private repo:</strong> Vince needs the write access from step 5 before the clone will work. Any GitHub sign-in goes through the secure secret card, never into chat.</p>
-        </div>
-      </div>
-    </section>
-
-    <div class="conn at-vince" aria-hidden="true">
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
-      <span class="head" style="left:75%"></span>
-    </div>
-
-    <!-- Step 9 -->
-    <section class="step vince" aria-label="Step 9, Vince">
-      <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p9" id="b9">
-          <span class="num" aria-hidden="true">9</span>
-          <span class="title">Re-link the two routines if they did not come with the template<span class="who">Vince</span></span>
-          <span class="chev" aria-hidden="true"></span>
-        </button></h2>
-        <div class="panel" id="p9" role="region" aria-labelledby="b9" hidden>
+        <div class="panel" id="p7" role="region" aria-labelledby="b7" hidden>
+          <p class="note"><strong>Routines are personal.</strong> Vince owns schedule changes. Instruction changes go through <code>prompts/</code> in the repo, so Nick can change those too.</p>
           <h3>Routine 1: every 15 minutes (the gate)</h3>
           <p>Run <code>node /<wbr>workspace/<wbr>milton/<wbr>gate.mjs</code>, then act on the exit code:</p>
           <dl class="exits">
@@ -498,6 +408,7 @@ node_modules/
           </dl>
           <h3>Routine 2: every day at 7:00 PM Pacific (the digest)</h3>
           <p>The instruction is the contents of <code>/<wbr>workspace/<wbr>milton/<wbr>prompts/<wbr>digest.md</code>.</p>
+          <p>Event-driven Zoom trigger (run when a transcript completes) is a later phase, not part of this handoff.</p>
           <h3>Also check</h3>
           <ul>
             <li>Skill to check: <code>grill-me</code>, used only when a pile of work is too fuzzy to split.</li>
@@ -512,15 +423,15 @@ node_modules/
       <span class="head" style="left:75%"></span>
     </div>
 
-    <!-- Step 10 -->
-    <section class="step vince" aria-label="Step 10, Vince">
+    <!-- Step 8 -->
+    <section class="step vince" aria-label="Step 8, Vince">
       <div class="card">
-        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p10" id="b10">
-          <span class="num" aria-hidden="true">10</span>
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p8" id="b8">
+          <span class="num" aria-hidden="true">8</span>
           <span class="title">Check the wiring before scheduling<span class="who">Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
-        <div class="panel" id="p10" role="region" aria-labelledby="b10" hidden>
+        <div class="panel" id="p8" role="region" aria-labelledby="b8" hidden>
           <ul>
             <li>Run the gate and the <strong>read-only</strong> ClickUp and HubSpot tools.</li>
             <li>Do not call tools that write.</li>
