@@ -214,11 +214,11 @@
   <aside class="todo" aria-label="What Vince does">
     <h2>What Vince does</h2>
     <ol>
-      <li>Install the template.</li>
-      <li>Add the six keys from the 1Password link.</li>
+      <li>Install the template, then answer Milton's setup questions one at a time.</li>
+      <li>Add the six keys from the 1Password link in Secrets settings.</li>
       <li>Tell his Milton: <strong>"set yourself up from get-dishio/milton"</strong>.</li>
       <li>Sign in to Zoom once when Milton asks.</li>
-      <li>Check both routines are on.</li>
+      <li>Fill in the routine placeholders, turn on intake and run it once, then turn on enrichment.</li>
     </ol>
   </aside>
 
@@ -250,11 +250,11 @@
         </button></h2>
         <div class="panel" id="p1" role="region" aria-labelledby="b1" hidden>
           <ul>
-            <li>In Milton's own chat, Nick asks: <strong>"Create a shareable template of yourself."</strong></li>
-            <li>Include the <code>milton-run</code> skill and <strong>both routines</strong> (the 15-minute check and the 7 PM digest).</li>
-            <li>Choose <strong>Publish</strong> on the template card, then <strong>Copy link</strong>, and send the link to Vince.</li>
-            <li>No unsharing needed.</li>
+            <li>The template comes from a <strong>new personal bot named Milton</strong>. Not Milton1.0, which is now a team bot and can't be templated.</li>
+            <li>In the new Milton's chat, Nick says: <strong>"Create a shareable template of yourself."</strong></li>
+            <li>Nick reviews it, chooses <strong>Publish</strong>, then <strong>Copy link</strong>, and sends the link to Vince.</li>
           </ul>
+          <p class="note"><strong>Never share that personal Milton with the team.</strong></p>
           <p class="note"><strong>The template carries no files, vault items, or secrets.</strong> Those come in steps 3 and 5.</p>
         </div>
       </div>
@@ -278,6 +278,8 @@
           <ul>
             <li>Vince opens the link and chooses <strong>Add to Grok Bot</strong>.</li>
             <li>He owns the copy and can put it in groups with his other bots.</li>
+            <li>When it installs, the <code>milton-getting-started</code> skill asks Vince its setup questions one at a time: name, repo, ClickUp list and statuses, Zoom hosts and AMs, Slack channels, and HubSpot.</li>
+            <li>It also asks him to add the secrets in <strong>Secrets settings</strong> (step 3).</li>
           </ul>
         </div>
       </div>
@@ -297,7 +299,7 @@
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
         <div class="panel" id="p3" role="region" aria-labelledby="b3" hidden>
-          <p>Open the 1Password link Nick sends. Add these six through the secure secret card:</p>
+          <p>Open the 1Password link Nick sends. Add these six in <strong>Secrets settings</strong>:</p>
           <ul class="envs">
             <li><code>CLICKUP_API_KEY</code></li>
             <li><code>CLICKUP_WORKSPACE_ID</code></li>
@@ -396,28 +398,36 @@
       <div class="card">
         <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p7" id="b7">
           <span class="num" aria-hidden="true">7</span>
-          <span class="title">Check the routines came over<span class="who">Vince</span></span>
+          <span class="title">Turn on the routines<span class="who">Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
         <div class="panel" id="p7" role="region" aria-labelledby="b7" hidden>
+          <p>The template brings two routines:</p>
           <ul>
-            <li>The routines come over in the template, since Nick includes both in step 1.</li>
-            <li>After setup, Vince opens his Milton's <strong>Routines</strong> tab and confirms both are there and on.</li>
-            <li>Once Vince's Milton is running, Nick <strong>pauses the two routines on his old Milton</strong>, so both bots don't work the same ClickUp queue and double-post to Slack.</li>
-            <li>Only Vince can change his routines' schedule.</li>
+            <li><strong>milton enrichment:</strong> every 15 minutes on weekdays, in work hours. Runs <code>gate.mjs</code>.</li>
+            <li><strong>milton zoom intake:</strong> hourly, in work hours. Runs <code>zoom-intake/<wbr>run-intake.sh --write-am &lt;AM Zoom emails&gt;</code>, with the Slack tokens unset so it never posts.</li>
+          </ul>
+          <h3>Vince turns them on</h3>
+          <ol class="simple">
+            <li>Fill in the placeholders: the AM Zoom emails (<code>adam@dineline.co</code>, <code>nelson@dineline.co</code>) and the Slack channels.</li>
+            <li>Turn on <strong>zoom intake</strong> first and run it once.</li>
+            <li>Then turn on <strong>enrichment</strong>.</li>
+          </ol>
+          <ul>
+            <li>Once Vince's Milton is running, Nick <strong>pauses the routines on Milton1.0</strong>, so both bots don't work the same ClickUp queue and double-post to Slack.</li>
             <li>Turn Milton's chat notifications off so a run does not message the chat every time.</li>
           </ul>
           <details class="fallback">
-            <summary>Only if they didn't come over: the routine text</summary>
-          <h3>Routine 1: every 15 minutes (the gate)</h3>
-          <p>Run <code>node /<wbr>workspace/<wbr>milton/<wbr>gate.mjs</code>, then act on the exit code:</p>
-          <dl class="exits">
-            <dt>Exit 10</dt><dd>No work. Reply exactly "no work" and stop.</dd>
-            <dt>Exit 1</dt><dd>Post the error once to Slack channel <code>C0B18S4QTU0</code> and stop.</dd>
-            <dt>Exit 0</dt><dd>Read <code>/<wbr>workspace/<wbr>milton/<wbr>prompts/<wbr>system.md</code> and carry out the <code>prompt</code> field from the gate output.</dd>
-          </dl>
-          <h3>Routine 2: every day at 7:00 PM Pacific (the digest)</h3>
-          <p>The instruction is the contents of <code>/<wbr>workspace/<wbr>milton/<wbr>prompts/<wbr>digest.md</code>.</p>
+            <summary>Only if they didn't come over: what to recreate</summary>
+            <h3>milton enrichment</h3>
+            <p>Every 15 minutes, weekdays, work hours. Run <code>node /<wbr>workspace/<wbr>milton/<wbr>gate.mjs</code>, then act on the exit code:</p>
+            <dl class="exits">
+              <dt>Exit 10</dt><dd>No work. Reply exactly "no work" and stop.</dd>
+              <dt>Exit 1</dt><dd>Post the error once to the Slack error channel and stop.</dd>
+              <dt>Exit 0</dt><dd>Read <code>/<wbr>workspace/<wbr>milton/<wbr>prompts/<wbr>system.md</code> and carry out the <code>prompt</code> field from the gate output.</dd>
+            </dl>
+            <h3>milton zoom intake</h3>
+            <p>Hourly, work hours. Run <code>zoom-intake/<wbr>run-intake.sh --write-am &lt;AM Zoom emails&gt;</code> with the Slack tokens unset, so it never posts.</p>
           </details>
         </div>
       </div>
