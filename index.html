@@ -194,6 +194,12 @@
   .step.done .card { opacity: 0.92; }
   .step.done .num { background: #2e6b32; font-size: 1rem; }
   ul.checks { list-style: none; padding-left: 0; }
+  .todo { background: var(--vince-soft); border: 1px solid #bcd6bd; border-left: 5px solid var(--vince); border-radius: 12px; padding: 12px 18px; margin: 0 0 20px; }
+  .todo h2 { margin: 0 0 6px; font-size: 1.05rem; color: var(--vince); }
+  .todo ol { margin: 0; padding-left: 22px; }
+  .todo li { margin: 3px 0; }
+  ol.simple { padding-left: 20px; margin: 6px 0; }
+  ol.simple li { margin: 8px 0; }
 </style>
 </head>
 <body>
@@ -202,6 +208,16 @@
     <h1>Milton handoff to Vince</h1>
     <p class="sub">Dishio owns the Milton files. Vince owns his copy of the bot.</p>
   </header>
+
+  <aside class="todo" aria-label="What Vince does">
+    <h2>What Vince does</h2>
+    <ol>
+      <li>Install the template.</li>
+      <li>Add the six keys from the 1Password link.</li>
+      <li>Tell his Milton: <strong>"set yourself up from get-dishio/milton"</strong>.</li>
+      <li>Sign in to Zoom once when Milton asks.</li>
+    </ol>
+  </aside>
 
   <div class="toolbar" role="group" aria-label="Step controls">
     <button type="button" id="expandAll">Expand all</button>
@@ -330,29 +346,12 @@
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
         <div class="panel" id="p5" role="region" aria-labelledby="b5" hidden>
-          <h3>Give Milton GitHub access</h3>
-          <ul>
-            <li>The repo is private. Vince connects GitHub to his Milton, or adds a GitHub token through the secure secret card.</li>
-          </ul>
-          <h3>Tell Milton to set itself up</h3>
-          <ul>
-            <li>In his Milton's chat, Vince says: <strong>"set yourself up from get-dishio/milton"</strong>.</li>
-            <li>The <code>milton-run</code> skill clones the repo into <code>/workspace</code> and runs <code>bash /<wbr>workspace/<wbr>milton/<wbr>setup.sh</code>.</li>
-            <li>Rerun <code>setup.sh</code> after a computer update, Recover, or Reset.</li>
-          </ul>
-          <h3>Register three Command connectors</h3>
-          <table class="cmds">
-            <thead><tr><th scope="col">Name</th><th scope="col">Command</th></tr></thead>
-            <tbody>
-              <tr><td>clickup</td><td><code>node /<wbr>workspace/<wbr>milton/<wbr>services/<wbr>clickup-mcp/<wbr>server.mjs</code></td></tr>
-              <tr><td>hubspot</td><td><code>node /<wbr>workspace/<wbr>milton/<wbr>services/<wbr>hubspot-mcp/<wbr>server.mjs</code></td></tr>
-              <tr><td>slack</td><td><code>node /<wbr>workspace/<wbr>milton/<wbr>services/<wbr>slack-mcp/<wbr>server.mjs</code></td></tr>
-            </tbody>
-          </table>
-          <h3>Sign in to Zoom once</h3>
-          <ul>
-            <li>Run <code>zoom-intake/<wbr>scripts/<wbr>zoom-authorize.ts</code> once and sign in to Zoom when asked.</li>
-          </ul>
+          <ol class="simple">
+            <li><strong>GitHub access.</strong> Milton needs access to the private <code>get-dishio/<wbr>milton</code> repo. If GitHub is already connected on Vince's account, that should be enough. If not, Milton asks Vince for a GitHub token through the secret card.</li>
+            <li><strong>Setup.</strong> Vince tells his Milton: <strong>"set yourself up from get-dishio/milton"</strong>. Milton downloads the repo and runs setup himself. Vince does nothing for setup, and Milton reruns it on his own after a computer reset.</li>
+            <li><strong>Zoom.</strong> Vince signs in to Zoom once when Milton asks.</li>
+          </ol>
+          <p class="note"><strong>No connectors to set up.</strong> Milton runs his ClickUp, HubSpot, and Slack tools himself (<code>/<wbr>workspace/<wbr>milton/<wbr>tools/<wbr>call.mjs</code>) with the keys from step 3. Nothing is set up for ClickUp, HubSpot, Slack, or Zoom.</p>
         </div>
       </div>
     </section>
