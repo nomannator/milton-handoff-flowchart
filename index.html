@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milton handoff to Vince</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5b6770;
+    --line: #d5dbe1;
+    --nick: #2f6f8f;
+    --nick-soft: #e6f1f6;
+    --vince: #4a7a4c;
+    --vince-soft: #e8f2e8;
+    --both: #7a6240;
+    --both-soft: #f5efe4;
+    --warn-soft: #fdf6e3;
+    --warn-line: #e6d39a;
+    --focus: #1a5fb4;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 56px; }
+  header h1 { margin: 0 0 4px; font-size: 1.9rem; letter-spacing: -0.01em; }
+  header p.sub { margin: 0 0 20px; color: var(--muted); font-size: 1.05rem; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
+  .toolbar button {
+    font: inherit; font-size: 0.92rem; padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .toolbar button:hover { background: #eef1f4; }
+  .toolbar .hint { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+  button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; font-size: 0.88rem; color: var(--muted); }
+  .legend span::before {
+    content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+    margin-right: 6px; vertical-align: -1px;
+  }
+  .legend .l-nick::before { background: var(--nick); }
+  .legend .l-vince::before { background: var(--vince); }
+  .legend .l-both::before { background: var(--both); }
+
+  .flow {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+    border-radius: 14px;
+  }
+  .lane-bg {
+    grid-row: 1 / -1; border-radius: 14px; border: 1px dashed var(--line);
+    z-index: 0;
+  }
+  .lane-bg.nick { grid-column: 1; background: linear-gradient(var(--nick-soft), #f3f8fa); }
+  .lane-bg.vince { grid-column: 2; background: linear-gradient(var(--vince-soft), #f4f8f4); }
+  .lane-head {
+    grid-row: 1; z-index: 1; text-align: center; font-weight: 700; padding: 14px 10px 6px;
+    font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .lane-head.nick { grid-column: 1; color: var(--nick); }
+  .lane-head.vince { grid-column: 2; color: var(--vince); }
+  .lane-head small { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+
+  .step { z-index: 1; margin: 0 14px; }
+  .step.nick { grid-column: 1; }
+  .step.vince { grid-column: 2; }
+  .step.both { grid-column: 1 / -1; margin: 0 14px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(31, 41, 51, 0.06); overflow: hidden;
+    border-left: 5px solid var(--line);
+  }
+  .step.nick .card { border-left-color: var(--nick); }
+  .step.vince .card { border-left-color: var(--vince); }
+  .step.both .card { border-left-color: var(--both); }
+
+  .card h2 { margin: 0; font-size: 1rem; }
+  .step-btn {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+    padding: 14px 14px; background: none; border: 0; font: inherit; font-weight: 600;
+    color: var(--ink); cursor: pointer; border-radius: 8px;
+  }
+  .step-btn:hover { background: #f4f6f8; }
+  .num {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    color: #fff; font-size: 0.9rem; font-weight: 700;
+  }
+  .step.nick .num { background: var(--nick); }
+  .step.vince .num { background: var(--vince); }
+  .step.both .num { background: var(--both); }
+  .title { flex: 1 1 auto; }
+  .who {
+    display: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; margin-top: 3px; width: fit-content;
+  }
+  .step.nick .who { background: var(--nick-soft); color: var(--nick); }
+  .step.vince .who { background: var(--vince-soft); color: var(--vince); }
+  .step.both .who { display: block; background: var(--both-soft); color: var(--both); }
+  .chev { flex: 0 0 auto; width: 12px; height: 12px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 0.15s ease; margin-right: 4px; }
+  .step-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); }
+
+  .panel { padding: 0 16px 16px 56px; font-size: 0.95rem; }
+  .panel ul { margin: 0; padding-left: 18px; }
+  .panel li { margin: 6px 0; }
+  .panel p { margin: 8px 0; }
+  code, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.86em; background: #eef1f4; border-radius: 4px; padding: 1px 5px; overflow-wrap: break-word; word-break: keep-all;
+  }
+  pre.file {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.84em; background: #f6f8fa; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .envs { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .envs li { margin: 0; }
+  .envs code { display: inline-block; padding: 4px 8px; border: 1px solid var(--line); background: #f6f8fa; }
+  .note {
+    background: var(--warn-soft); border: 1px solid var(--warn-line); border-radius: 8px;
+    padding: 8px 12px; margin: 10px 0 2px;
+  }
+  .note strong { font-weight: 700; }
+  table.cmds { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  table.cmds th, table.cmds td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.92em; }
+  table.cmds th { color: var(--muted); font-weight: 600; }
+  dl.exits { margin: 8px 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+  dl.exits dt { font-weight: 700; white-space: nowrap; }
+  dl.exits dd { margin: 0; }
+  h3 { font-size: 0.95rem; margin: 14px 0 4px; }
+
+  /* connectors */
+  .conn { grid-column: 1 / -1; position: relative; height: 46px; z-index: 1; }
+  .conn svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .conn path { fill: none; stroke: #7b8794; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .conn .head {
+    position: absolute; bottom: 0; width: 0; height: 0; transform: translateX(-50%);
+    border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #7b8794;
+  }
+  .conn .label {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 2px 10px; font-size: 0.78rem; color: var(--muted); white-space: nowrap;
+  }
+  .conn.at-vince .label { left: 75%; }
+  .conn.at-nick .label { left: 25%; }
+  .end-pad { grid-column: 1 / -1; height: 18px; }
+
+  footer { margin-top: 22px; color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 20px 12px 40px; }
+    header h1 { font-size: 1.5rem; }
+    .flow { display: block; }
+    .lane-bg, .lane-head { display: none; }
+    .step, .step.both { margin: 0; }
+    .who { display: block; }
+    .panel { padding-left: 16px; }
+    .conn { height: 40px; }
+    .conn svg { display: none; }
+    .conn::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 6px; border-left: 2px solid #7b8794; }
+    .conn .head { left: 50% !important; }
+    .conn .label, .conn.at-vince .label, .conn.at-nick .label { left: 50%; }
+    .toolbar .hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    .toolbar { display: none; }
+    .panel[hidden] { display: block !important; }
+    .chev { display: none; }
+    .card { box-shadow: none; break-inside: avoid; }
+    .lane-bg { background: none !important; }
+    .conn { height: 30px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Milton handoff to Vince</h1>
+    <p class="sub">Dishio owns the Milton files. Vince owns his copy of the bot.</p>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Step controls">
+    <button type="button" id="expandAll">Expand all</button>
+    <button type="button" id="collapseAll">Collapse all</button>
+    <span class="hint">Click a step to open it. Keyboard: Tab, Enter or Space, and Up/Down arrows to move between steps.</span>
+  </div>
+
+  <div class="legend" aria-hidden="true">
+    <span class="l-nick">Nick</span>
+    <span class="l-vince">Vince</span>
+    <span class="l-both">Nick and Vince together</span>
+  </div>
+
+  <main class="flow" id="flow">
+    <div class="lane-bg nick" aria-hidden="true"></div>
+    <div class="lane-bg vince" aria-hidden="true"></div>
+    <div class="lane-head nick" aria-hidden="true">Nick<small>Hands Milton over to Dishio</small></div>
+    <div class="lane-head vince" aria-hidden="true">Vince<small>Owns his copy of the bot</small></div>
+
+    <!-- Step 1 -->
+    <section class="step nick" aria-label="Step 1, Nick">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p1" id="b1">
+          <span class="num" aria-hidden="true">1</span>
+          <span class="title">Nick creates the Milton template<span class="who">Nick</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p1" role="region" aria-labelledby="b1" hidden>
+          <ul>
+            <li>Nick opens Milton's details, chooses <strong>Share</strong>, then <strong>Create a copy</strong>. Milton builds a template and posts it in the chat.</li>
+            <li>Nick chooses <strong>Publish</strong> on the template card, then <strong>Copy link</strong>, and sends the link to Vince.</li>
+            <li>The template can include skills and routines if Nick selects them. It does not carry computer files, logins, vault items, or secret values.</li>
+          </ul>
+          <p class="note"><strong>Heads up:</strong> a new template link can be public. Anyone with the link can open the shared configuration. Do not put keys or customer data in the template.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M25 0 V20 H75 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+      <span class="label">Template link goes to Vince</span>
+    </div>
+
+    <!-- Step 2 -->
+    <section class="step vince" aria-label="Step 2, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p2" id="b2">
+          <span class="num" aria-hidden="true">2</span>
+          <span class="title">Vince installs the template<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p2" role="region" aria-labelledby="b2" hidden>
+          <ul>
+            <li>Vince opens the link, sees a preview, and chooses <strong>Add to Grok Bot</strong>. He needs the Grok Bot app.</li>
+            <li>The copy lands on Vince's account, so he owns that bot copy and can add it to groups with his other bots.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-vince" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 3 -->
+    <section class="step vince" aria-label="Step 3, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p3" id="b3">
+          <span class="num" aria-hidden="true">3</span>
+          <span class="title">Vince adds the four environment secrets himself<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p3" role="region" aria-labelledby="b3" hidden>
+          <p>Variable names only. Vince supplies the values.</p>
+          <ul class="envs">
+            <li><code>CLICKUP_API_KEY</code></li>
+            <li><code>CLICKUP_WORKSPACE_ID</code></li>
+            <li><code>HUBSPOT_TOKEN</code></li>
+            <li><code>MILTON_SLACK_BOT_TOKEN</code></li>
+          </ul>
+          <p class="note"><strong>Enter them through the secure secret card.</strong> Never paste them into chat, and never commit them to the GitHub repo.</p>
+          <h3>Then register three custom Command connectors</h3>
+          <table class="cmds">
+            <thead><tr><th scope="col">Name</th><th scope="col">Command</th></tr></thead>
+            <tbody>
+              <tr><td>clickup</td><td><code>node /<wbr>workspace/<wbr>milton/<wbr>services/<wbr>clickup-mcp/<wbr>server.mjs</code></td></tr>
+              <tr><td>hubspot</td><td><code>node /<wbr>workspace/<wbr>milton/<wbr>services/<wbr>hubspot-mcp/<wbr>server.mjs</code></td></tr>
+              <tr><td>slack</td><td><code>node /<wbr>workspace/<wbr>milton/<wbr>services/<wbr>slack-mcp/<wbr>server.mjs</code></td></tr>
+            </tbody>
+          </table>
+          <p>The connector commands point at files that arrive in step 8, when Vince clones the repo.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-vince" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 4 -->
+    <section class="step vince" aria-label="Step 4, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p4" id="b4">
+          <span class="num" aria-hidden="true">4</span>
+          <span class="title">Vince reconnects vault items<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p4" role="region" aria-labelledby="b4" hidden>
+          <ul>
+            <li>Vault items do not travel with a template.</li>
+            <li>If the Vault tab is in Settings, Vince adds the same logins Nick stored for Milton.</li>
+          </ul>
+          <p class="note"><strong>Confirm with Nick:</strong> the exact list of vault item names is not known from the setup pack.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V20 H25 V36"/></svg>
+      <span class="head" style="left:25%"></span>
+      <span class="label">Now the files: Nick sets up the Dishio repo</span>
+    </div>
+
+    <!-- Step 5 -->
+    <section class="step nick" aria-label="Step 5, Nick">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p5" id="b5">
+          <span class="num" aria-hidden="true">5</span>
+          <span class="title">Nick creates the private GitHub repo under Dishio<span class="who">Nick</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p5" role="region" aria-labelledby="b5" hidden>
+          <p>Dishio owns the Milton files entirely. Nick is a consultant and does not need to remain an owner. If Dishio removes him later, that is fine.</p>
+          <h3>Create it</h3>
+          <ul>
+            <li>On GitHub, choose <strong>New repository</strong>.</li>
+            <li>Owner: <code>get-dishio</code></li>
+            <li>Name: <code>milton</code></li>
+            <li>Visibility: <strong>Private</strong></li>
+          </ul>
+          <h3>Keep secrets out from the start</h3>
+          <p>Do not initialize the repo with secrets. Add a <code>.gitignore</code> that excludes the two Zoom login token files, meeting transcripts, logs, the audit folder, intake-import, installed packages, and env files:</p>
+<pre class="file" aria-label=".gitignore contents"># Zoom login token files
+zoom-intake/state/.zoom-tokens.json
+audit/backfill-2026-11-13/.zoom-tokens.pre-dryrun.json
+
+# Meeting transcripts
+zoom-intake/**/transcripts/
+
+# Logs
+logs/
+*.log
+
+# Audit folder
+audit/
+
+# Intake import
+intake-import/
+
+# Installed packages
+node_modules/
+
+# Env files
+*.env</pre>
+          <h3>If GitHub will not let Nick create it in get-dishio</h3>
+          <ul>
+            <li>Nick creates the repo on his own account, <code>nomannator</code>, then transfers it: repository <strong>Settings</strong>, <strong>Danger Zone</strong>, <strong>Transfer ownership</strong>, to <code>get-dishio</code>.</li>
+            <li>The organization owns it once the transfer is accepted.</li>
+          </ul>
+          <p class="note"><strong>Heads up if creating under the org fails:</strong> GitHub is currently refusing API access to <code>get-dishio</code> until the account uses a secure two-factor method: authenticator app, GitHub Mobile, security key, or passkey. SMS does not count.</p>
+          <h3>Access</h3>
+          <ul>
+            <li>Keep the repo private.</li>
+            <li>Give Vince <strong>write</strong> access.</li>
+            <li>Dishio organization owners keep <strong>admin</strong>.</li>
+            <li>Nick does not need to stay an owner.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-nick" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M25 0 V36"/></svg>
+      <span class="head" style="left:25%"></span>
+    </div>
+
+    <!-- Step 6 -->
+    <section class="step nick" aria-label="Step 6, Nick">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p6" id="b6">
+          <span class="num" aria-hidden="true">6</span>
+          <span class="title">Nick puts the current Milton working files in the repo, cleaned<span class="who">Nick</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p6" role="region" aria-labelledby="b6" hidden>
+          <ul>
+            <li>Use a <strong>fresh copy of the live</strong> <code>/<wbr>workspace/<wbr>milton</code> files, not the November 24 setup pack. The live folder is larger, and the older zip is out of date.</li>
+            <li>Leave out:
+              <ul>
+                <li>the two Zoom login token files</li>
+                <li>the roughly 2,000 meeting transcripts</li>
+                <li>logs</li>
+                <li>the audit folder</li>
+                <li>installed packages</li>
+              </ul>
+            </li>
+            <li>The transcripts stay out unless Vince explicitly needs them.</li>
+            <li>The <code>.gitignore</code> from step 5 does the excluding. Before the first push, check the list of files to be committed and confirm none of the excluded items are in it.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M25 0 V20 H50 V36"/></svg>
+      <span class="head" style="left:50%"></span>
+      <span class="label">Files are in get-dishio/milton</span>
+    </div>
+
+    <!-- Step 7 -->
+    <section class="step both" aria-label="Step 7, Nick and Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p7" id="b7">
+          <span class="num" aria-hidden="true">7</span>
+          <span class="title">Connect the repo to Milton's computer so working files stay synced<span class="who">Nick and Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p7" role="region" aria-labelledby="b7" hidden>
+          <h3>Link the folder</h3>
+          <ul>
+            <li>On Milton's computer, the <code>milton</code> folder becomes a git checkout of <code>get-dishio/<wbr>milton</code>, or is initialized and pushed there.</li>
+            <li><strong>Nick:</strong> does this on the Milton computer that holds the live files today.</li>
+            <li><strong>Vince:</strong> gets the same link automatically when he clones in step 8.</li>
+          </ul>
+          <h3>The sync rule</h3>
+          <ul>
+            <li><strong>Before</strong> Milton changes client knowledge: pull.</li>
+            <li><strong>After</strong> Milton writes new client data: commit and push.</li>
+          </ul>
+          <h3>Make it part of Milton's work skill set</h3>
+          <ul>
+            <li>When a run updates knowledge files, Milton commits those files and pushes them to <code>get-dishio/<wbr>milton</code>.</li>
+            <li>After a push, Milton checks in with Vince to confirm the new files are actually on the repo. The check-in names the commit and the files.</li>
+            <li>The check-in is a confirmation, not a request to send anything outside.</li>
+            <li>If this rule was added after the template in step 1 was made, Vince confirms his Milton has it too.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-vince" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M50 0 V20 H75 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 8 -->
+    <section class="step vince" aria-label="Step 8, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p8" id="b8">
+          <span class="num" aria-hidden="true">8</span>
+          <span class="title">Vince clones the Dishio repo and runs setup<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p8" role="region" aria-labelledby="b8" hidden>
+          <ul>
+            <li>On his Milton computer, Vince clones <code>get-dishio/<wbr>milton</code> into <code>/workspace</code> so <code>/<wbr>workspace/<wbr>milton/<wbr>gate.mjs</code> exists.</li>
+            <li>Then run: <code>bash /<wbr>workspace/<wbr>milton/<wbr>setup.sh</code></li>
+            <li>Re-run <code>setup.sh</code> after a computer update, Recover, or Reset.</li>
+          </ul>
+          <p class="note"><strong>Private repo:</strong> Vince needs the write access from step 5 before the clone will work. Any GitHub sign-in goes through the secure secret card, never into chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-vince" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 9 -->
+    <section class="step vince" aria-label="Step 9, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p9" id="b9">
+          <span class="num" aria-hidden="true">9</span>
+          <span class="title">Re-link the two routines if they did not come with the template<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p9" role="region" aria-labelledby="b9" hidden>
+          <h3>Routine 1: every 15 minutes (the gate)</h3>
+          <p>Run <code>node /<wbr>workspace/<wbr>milton/<wbr>gate.mjs</code>, then act on the exit code:</p>
+          <dl class="exits">
+            <dt>Exit 10</dt><dd>No work. Reply exactly "no work" and stop.</dd>
+            <dt>Exit 1</dt><dd>Post the error once to Slack channel <code>C0B18S4QTU0</code> and stop.</dd>
+            <dt>Exit 0</dt><dd>Read <code>/<wbr>workspace/<wbr>milton/<wbr>prompts/<wbr>system.md</code> and carry out the <code>prompt</code> field from the gate output.</dd>
+          </dl>
+          <h3>Routine 2: every day at 7:00 PM Pacific (the digest)</h3>
+          <p>The instruction is the contents of <code>/<wbr>workspace/<wbr>milton/<wbr>prompts/<wbr>digest.md</code>.</p>
+          <h3>Also check</h3>
+          <ul>
+            <li>Skill to check: <code>grill-me</code>, used only when a pile of work is too fuzzy to split.</li>
+            <li>Turn Milton's chat notifications off so a run does not message the chat every time.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="conn at-vince" aria-hidden="true">
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M75 0 V36"/></svg>
+      <span class="head" style="left:75%"></span>
+    </div>
+
+    <!-- Step 10 -->
+    <section class="step vince" aria-label="Step 10, Vince">
+      <div class="card">
+        <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p10" id="b10">
+          <span class="num" aria-hidden="true">10</span>
+          <span class="title">Check the wiring before scheduling<span class="who">Vince</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h2>
+        <div class="panel" id="p10" role="region" aria-labelledby="b10" hidden>
+          <ul>
+            <li>Run the gate and the <strong>read-only</strong> ClickUp and HubSpot tools.</li>
+            <li>Do not call tools that write.</li>
+            <li>Do a few supervised runs first.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="end-pad" aria-hidden="true"></div>
+  </main>
+
+  <footer>
+    This page names environment variables only. It contains no secret values, tokens, passwords, or credentials. To save as PDF, use your browser's Print command; all steps print expanded.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.step-btn'));
+
+  function setOpen(btn, open) {
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (panel) { panel.hidden = !open; }
+  }
+
+  buttons.forEach(function (btn, i) {
+    btn.addEventListener('click', function () {
+      setOpen(btn, btn.getAttribute('aria-expanded') !== 'true');
+    });
+    btn.addEventListener('keydown', function (e) {
+      var target = null;
+      if (e.key === 'ArrowDown') { target = buttons[Math.min(i + 1, buttons.length - 1)]; }
+      else if (e.key === 'ArrowUp') { target = buttons[Math.max(i - 1, 0)]; }
+      else if (e.key === 'Home') { target = buttons[0]; }
+      else if (e.key === 'End') { target = buttons[buttons.length - 1]; }
+      if (target) { e.preventDefault(); target.focus(); }
+    });
+  });
+
+  document.getElementById('expandAll').addEventListener('click', function () {
+    buttons.forEach(function (b) { setOpen(b, true); });
+  });
+  document.getElementById('collapseAll').addEventListener('click', function () {
+    buttons.forEach(function (b) { setOpen(b, false); });
+  });
+})();
+</script>
+</body>
+</html>
