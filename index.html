@@ -200,6 +200,8 @@
   .todo li { margin: 3px 0; }
   ol.simple { padding-left: 20px; margin: 6px 0; }
   ol.simple li { margin: 8px 0; }
+  details.fallback { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: #fafbfc; }
+  details.fallback summary { cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -216,6 +218,7 @@
       <li>Add the six keys from the 1Password link.</li>
       <li>Tell his Milton: <strong>"set yourself up from get-dishio/milton"</strong>.</li>
       <li>Sign in to Zoom once when Milton asks.</li>
+      <li>Check both routines are on.</li>
     </ol>
   </aside>
 
@@ -248,7 +251,7 @@
         <div class="panel" id="p1" role="region" aria-labelledby="b1" hidden>
           <ul>
             <li>In Milton's own chat, Nick asks: <strong>"Create a shareable template of yourself."</strong></li>
-            <li>Include the <code>milton-run</code> skill and the routines.</li>
+            <li>Include the <code>milton-run</code> skill and <strong>both routines</strong> (the 15-minute check and the 7 PM digest).</li>
             <li>Choose <strong>Publish</strong> on the template card, then <strong>Copy link</strong>, and send the link to Vince.</li>
             <li>No unsharing needed.</li>
           </ul>
@@ -393,11 +396,19 @@
       <div class="card">
         <h2><button type="button" class="step-btn" aria-expanded="false" aria-controls="p7" id="b7">
           <span class="num" aria-hidden="true">7</span>
-          <span class="title">Routines<span class="who">Vince</span></span>
+          <span class="title">Check the routines came over<span class="who">Vince</span></span>
           <span class="chev" aria-hidden="true"></span>
         </button></h2>
         <div class="panel" id="p7" role="region" aria-labelledby="b7" hidden>
-          <p class="note"><strong>Routines are personal.</strong> Vince owns schedule changes. Instruction changes go through <code>prompts/</code> in the repo, so Nick can change those too.</p>
+          <ul>
+            <li>The routines come over in the template, since Nick includes both in step 1.</li>
+            <li>After setup, Vince opens his Milton's <strong>Routines</strong> tab and confirms both are there and on.</li>
+            <li>Once Vince's Milton is running, Nick <strong>pauses the two routines on his old Milton</strong>, so both bots don't work the same ClickUp queue and double-post to Slack.</li>
+            <li>Only Vince can change his routines' schedule.</li>
+            <li>Turn Milton's chat notifications off so a run does not message the chat every time.</li>
+          </ul>
+          <details class="fallback">
+            <summary>Only if they didn't come over: the routine text</summary>
           <h3>Routine 1: every 15 minutes (the gate)</h3>
           <p>Run <code>node /<wbr>workspace/<wbr>milton/<wbr>gate.mjs</code>, then act on the exit code:</p>
           <dl class="exits">
@@ -407,12 +418,7 @@
           </dl>
           <h3>Routine 2: every day at 7:00 PM Pacific (the digest)</h3>
           <p>The instruction is the contents of <code>/<wbr>workspace/<wbr>milton/<wbr>prompts/<wbr>digest.md</code>.</p>
-          <p>Event-driven Zoom trigger (run when a transcript completes) is a later phase, not part of this handoff.</p>
-          <h3>Also check</h3>
-          <ul>
-            <li>Skill to check: <code>grill-me</code>, used only when a pile of work is too fuzzy to split.</li>
-            <li>Turn Milton's chat notifications off so a run does not message the chat every time.</li>
-          </ul>
+          </details>
         </div>
       </div>
     </section>
@@ -472,6 +478,9 @@
     });
   });
 
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('details'), function (d) { d.open = true; });
+  });
   document.getElementById('expandAll').addEventListener('click', function () {
     buttons.forEach(function (b) { setOpen(b, true); });
   });
